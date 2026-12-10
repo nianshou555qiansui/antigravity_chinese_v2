@@ -282,6 +282,74 @@ for (const protectedHost of [false, true]) {
 }
 """)
 
+    def test_239_section_headers_info_tooltips_and_queued_shortcuts(self):
+        self.run_node(r"""
+const h = makeHarness();
+const projects = add(h, h.document.body, 'div', {
+    'data-testid': 'section-header', 'data-section-id': 'main-section-header',
+});
+const projectsLabel = add(h, projects.element, 'span', {}, 'Projects');
+const standalone = add(h, h.document.body, 'div', {
+    'data-testid': 'section-header', 'data-section-id': 'standalone',
+});
+const standaloneLabel = add(h, standalone.element, 'span', {}, 'Conversations');
+const customGroup = add(h, h.document.body, 'div', {
+    'data-testid': 'section-header', 'data-section-id': 'convgroup:1',
+});
+const customLabel = add(h, customGroup.element, 'span', {}, 'Projects');
+
+const card = add(h, h.document.body, 'div', {class: 'agy-card'}).element;
+const dt = add(h, card, 'div', {class: 'w-full'}).element;
+const col = add(h, dt, 'div', {class: 'min-w-0 flex-1 flex flex-col gap-0.5'}).element;
+const extra = add(h, col, 'div', {class: 'w-full'}).element;
+const ksRow = add(h, extra, 'span', {class: 'flex items-center gap-1 text-sm text-muted-foreground'}).element;
+add(h, ksRow, 'span', {
+    class: 'cursor-pointer inline-flex items-center hover:text-foreground',
+    'data-tooltip-id': ':r2t7:-1-false',
+    'aria-describedby': 'tip-ks',
+});
+const tipKs = tooltip(h, h.document.body, null, 'tip-ks').element;
+const ksLine = add(h, tipKs, 'span', {}, 'Ctrl+Enter On empty prompt, sends next in queue');
+
+const effWrap = add(h, h.document.body, 'div', {}).element;
+add(h, effWrap, 'span', {
+    'data-testid': 'model-selector-effort-info', 'data-tooltip-id': ':r3:',
+    role: 'img', 'aria-describedby': 'tip-eff', class: 'inline-flex shrink-0 items-center',
+});
+const tipEff = tooltip(h, h.document.body, null, 'tip-eff').element;
+const effBody = add(h, tipEff, 'div', {}, 'Controls how much time and quota the model spends reasoning before responding. Higher effort improves accuracy on hard problems, at the cost of slower responses and higher quota use.');
+
+add(h, h.document.body, 'div', {
+    'data-tooltip-id': ':r4:', 'aria-describedby': 'tip-mdl',
+    class: 'bg-secondary opacity-70 flex items-center gap-1 rounded-full px-1.5 text-sm',
+});
+const tipMdl = tooltip(h, h.document.body, null, 'tip-mdl').element;
+const mdlBody = add(h, tipMdl, 'div', {}, 'For speed and efficiency in execution tasks');
+
+add(h, h.document.body, 'button', {
+    'data-testid': 'customize-sidebar-button', 'data-tooltip-id': ':r5:', 'aria-describedby': 'tip-sb',
+});
+const tipSb = tooltip(h, h.document.body, 'Customize Sidebar', 'tip-sb');
+
+add(h, h.document.body, 'span', {
+    'data-tooltip-id': ':r6:', 'aria-describedby': 'tip-unk', class: 'inline-flex items-center',
+});
+const tipUnk = tooltip(h, h.document.body, 'File', 'tip-unk');
+
+h.inject(payload.engine);
+assert.equal(projectsLabel.text.value, '项目');
+assert.equal(standaloneLabel.text.value, '对话');
+assert.equal(customLabel.text.value, 'Projects');
+assert.equal(ksLine.text.value, 'Ctrl+Enter 输入为空时，发送队列中的下一条');
+assert.equal(effBody.text.value, '控制模型在回复前用于思考的时间和配额。更高的思考深度可提高难题准确率，但会减慢响应速度并消耗更多配额。');
+assert.equal(mdlBody.text.value, '适用于追求速度与效率的执行任务');
+assert.equal(tipSb.text.value, '自定义侧边栏');
+assert.equal(tipUnk.text.value, 'File');
+const p = h.inject(payload.policy);
+assert.equal(p.collectionSource(tipEff.firstChild), null);
+assert.equal(p.collectionSource(tipSb.text), null);
+""")
+
 
 if __name__ == '__main__':
     unittest.main()
