@@ -28,7 +28,7 @@ def build_policy_js():
         const attributes = sources.filter(name => name !== 'text');
         const boundaryAttributes = ['class', 'role', 'contenteditable', 'hidden', 'aria-hidden', 'inert',
             'id', 'aria-describedby', 'data-tooltip-id',
-            'data-testid', 'data-quotable', 'data-quotable-inline', 'data-lexical-editor',
+            'data-testid', 'data-section-id', 'data-quotable', 'data-quotable-inline', 'data-lexical-editor',
             'data-project-name', 'data-project-label', 'data-title'];
         const staticLabels = STATIC_LABELS;
         const hardTags = new Set(['SCRIPT', 'STYLE', 'CODE', 'PRE', 'SVG', 'CANVAS', 'SYMBOL',
@@ -61,7 +61,17 @@ def build_policy_js():
             'browser-autocomplete-option', 'browser-url-display',
             'ssh-host-label', 'ssh-config-file-name', 'ssh-connect-host-option',
             'ssh-machine-switcher-wsl-distro', 'cloud-trigger-row', 'sidecar-row', 'running-row',
-            'csv-scroll-viewport', 'pdf-text-layer', 'notebook-viewer']);
+            'csv-scroll-viewport', 'pdf-text-layer', 'notebook-viewer',
+            // 2.39.0 bundle 核验：保护话题标题、摘要、团队智能体名称、凭证主机及报错正文。
+            'topic-feed-thread-title', 'topic-feed-thread-summary', 'topic-feed-thread-last-reply',
+            'topic-route-match-title', 'sidebar-agent-hover-card-title',
+            'sidebar-agent-hover-card-description', 'sidebar-agent-row-summary',
+            'coordinator-card-title', 'coordinator-hover-card-title', 'coordinator-settings-name',
+            'coordinator-name-input', 'doc-row-title', 'conversation-hover-card-machine-name',
+            'teammate-message-bubble', 'feed-card-latest-reply', 'vcs-commit-message',
+            'chat-credential-card-hosts', 'automation-command-text', 'automation-error']);
+        const fixedSectionIds = new Set(['main-section-header', 'standalone', 'section-standalone',
+            'section-coordinator', 'section-team-agents']);
         const controlRoles = new Set(['button', 'menuitem', 'menuitemcheckbox', 'menuitemradio',
             'tab', 'checkbox', 'radio', 'switch', 'combobox', 'searchbox']);
         const read = (element, name) => element.getAttribute(name);
@@ -78,7 +88,10 @@ def build_policy_js():
             const role = (read(element, 'role') || '').toLowerCase();
             if (['code', 'img'].includes(role) || (role === 'tooltip' && !tooltipText)) return true;
             const testId = read(element, 'data-testid') || '';
-            if (hardTestIds.has(testId) || testId.startsWith('conversation-row-')) return true;
+            if (testId === 'section-header' && fixedSectionIds.has(read(element, 'data-section-id') || '')) {
+                // 内置固定分组标题（Projects/Conversations/Personal Agents/Team Agents）允许翻译；
+                // 用户自定义分组或无 data-section-id 的 section-header 保持保护。
+            } else if (hardTestIds.has(testId) || testId.startsWith('conversation-row-')) return true;
             const tokens = (read(element, 'class') || '').split(/[\t\n\f\r ]+/);
             if (tokens.some(token => (classTokens.has(token)
                     && !(tooltipText && role === 'tooltip' && token === 'compact-tooltip'))
@@ -132,25 +145,64 @@ def build_policy_js():
                 && (read(element, 'aria-describedby') || '').split(/[\t\n\f\r ]+/).includes(id));
             if (anchors.length !== 1) return null;
             const anchor = anchors[0], elements = chain(anchor);
-            if (!elements || elements.some(element => softTags.has(tagOf(element)))) return null;
             const parent = anchor.parentElement;
-            const presets = ['request_review', 'default', 'auto', 'turbo'];
-            if (hasTokens(anchor, 'DIV', ['bg-secondary', 'opacity-70', 'flex', 'items-center',
-                    'gap-1', 'rounded-full', 'px-1.5', 'text-sm'])
-                && read(parent, 'data-testid') === 'permissions-default-tag'
-                && elements.some(element => read(element, 'data-testid') === 'permissions-menu')
-                && elements.some(element => presets.some(preset =>
-                    read(element, 'data-testid') === 'permissions-preset-option-' + preset))) {
-                return 'permissions-default';
+            if (elements && !elements.some(element => softTags.has(tagOf(element)))) {
+                const presets = ['request_review', 'default', 'auto', 'turbo'];
+                if (hasTokens(anchor, 'DIV', ['bg-secondary', 'opacity-70', 'flex', 'items-center',
+                        'gap-1', 'rounded-full', 'px-1.5', 'text-sm'])
+                    && read(parent, 'data-testid') === 'permissions-default-tag'
+                    && elements.some(element => read(element, 'data-testid') === 'permissions-menu')
+                    && elements.some(element => presets.some(preset =>
+                        read(element, 'data-testid') === 'permissions-preset-option-' + preset))) {
+                    return 'permissions-default';
+                }
+                // SIb / Oqc: the queued-message shortcut icon lives in MR/Settings extra-content under agy-card.
+                if (/^:r[0-9a-z]+:-[0-9]+(?:-(?:true|false))?$/i.test(read(anchor, 'data-tooltip-id') || '')
+                    && hasTokens(anchor, 'SPAN', ['cursor-pointer', 'inline-flex', 'items-center', 'hover:text-foreground'])
+                    && hasTokens(parent, 'SPAN', ['flex', 'items-center', 'gap-1', 'text-sm', 'text-muted-foreground'])
+                    && parent && parent.parentElement
+                    && ((hasTokens(parent.parentElement, 'DIV', ['px-3', 'pb-2', '-mt-1', 'w-full'])
+                            && hasTokens(parent.parentElement.parentElement, 'DIV', ['w-full'])
+                            && hasTokens(parent.parentElement.parentElement.parentElement, 'DIV', ['agy-card']))
+                        || (hasTokens(parent.parentElement, 'DIV', ['w-full'])
+                            && elements.some(element => hasTokens(element, 'DIV', ['agy-card']))))) {
+                    return 'queued-shortcuts';
+                }
             }
-            // SIb: the queued-message shortcut icon lives in this exact MR extra-content structure.
-            if (/^:r[0-9a-z]+:-[0-9]+$/i.test(read(anchor, 'data-tooltip-id') || '')
-                && hasTokens(anchor, 'SPAN', ['cursor-pointer', 'inline-flex', 'items-center', 'hover:text-foreground'])
-                && hasTokens(parent, 'SPAN', ['flex', 'items-center', 'gap-1', 'text-sm', 'text-muted-foreground'])
-                && hasTokens(parent.parentElement, 'DIV', ['px-3', 'pb-2', '-mt-1', 'w-full'])
-                && hasTokens(parent.parentElement.parentElement, 'DIV', ['w-full'])
-                && hasTokens(parent.parentElement.parentElement.parentElement, 'DIV', ['agy-card'])) {
-                return 'queued-shortcuts';
+            const infoTipIds = new Set([
+                'preset-learn-more-tooltip', 'revert-subtitle-info',
+                'side-panel-sidebar-documents-info', 'browser-url-bar-info',
+                'capture-browser-screenshot-auto-run-tooltip',
+                'capture-browser-console-logs-learn-more-tooltip',
+                'browser-scroll-learn-more-tooltip-cta',
+                'browser-scroll-down-learn-more-tooltip-cta',
+                'browser-scroll-up-learn-more-tooltip-cta',
+            ]);
+            const tipId = read(anchor, 'data-tooltip-id') || '';
+            const anchorTag = tagOf(anchor);
+            const anchorTestId = read(anchor, 'data-testid') || '';
+            const anchorClass = read(anchor, 'class') || '';
+            const parentElements = !elements && read(anchor, 'role') === 'img' && parent ? chain(parent) : null;
+            const safeChain = elements || parentElements;
+            const anchorSafe = !!safeChain
+                && !safeChain.some(element => softTags.has(tagOf(element)))
+                && !softTags.has(anchorTag)
+                && (anchorTag !== 'BUTTON' || anchorTestId === 'customize-sidebar-button');
+            if (anchorSafe && (
+                infoTipIds.has(tipId)
+                || anchorTestId === 'permissions-override-info-icon'
+                || anchorTestId === 'model-selector-effort-info'
+                || anchorTestId === 'customize-sidebar-button'
+                || hasTokens(anchor, 'SPAN', ['inline-flex', 'items-center'])
+                || hasTokens(anchor, 'DIV', ['items-center', 'justify-center', 'cursor-help'])
+                || (hasTokens(anchor, 'DIV', ['bg-secondary', 'opacity-70', 'flex', 'items-center',
+                    'gap-1', 'rounded-full', 'px-1.5', 'text-sm'])
+                    && !(read(parent, 'data-testid') || '').endsWith('default-tag')
+                    && !(elements && elements.some(el => read(el, 'data-testid') === 'permissions-menu')))
+                || (anchorTag === 'SVG' && (tipId.startsWith(':') || anchorClass.includes('h-3')
+                    || anchorClass.includes('size-3.5')))
+            )) {
+                return 'info-tooltip';
             }
             return null;
         }
@@ -171,8 +223,30 @@ def build_policy_js():
             if (scope === 'permissions-default') {
                 return ['Your This Computer setting', 'Your Remote setting'].includes(raw);
             }
+            if (scope === 'info-tooltip') {
+                return /^Models within this group: .+$/.test(raw)
+                    || /^Inherits your Global Permissions when working .+$/.test(raw)
+                    || /^(?:Undo restores your entire workspace to its state at this point|This undo action will not make any code changes)[.]$/.test(raw)
+                    || /^(?:This project|This workspace) overrides your global permission settings[.]$/.test(raw)
+                    || raw === 'Only this conversation uses this preset.'
+                    || raw === 'Manually customize individual settings.'
+                    || /^A high-risk mode that disables all safety barriers.+/.test(raw)
+                    || raw === 'The agent auto-executes commands matched by an allow list entry.'
+                    || raw === 'Terminal commands always require review and the agent cannot access files outside of its given workspaces.'
+                    || raw === 'Controls how much time and quota the model spends reasoning before responding. Higher effort improves accuracy on hard problems, at the cost of slower responses and higher quota use.'
+                    || raw === 'Artifacts like Google Docs, PDFs, Office documents (Word, Excel, PowerPoint), etc. Everything else the agent creates is under Artifacts.'
+                    || raw === 'Some sites block embedding (via X-Frame-Options or CSP) and will show a fallback message. Blocked-page detection is best-effort (based on a load timeout), so it may occasionally be wrong. Use "Open in new tab" if a page doesn\'t load.'
+                    || raw === 'Agent can scroll on browser pages to access more content.'
+                    || raw === 'Agent can retrieve console logs from the browser and return it for further processing.'
+                    || raw === "When Turbo mode is on, the agent will automatically capture screenshots in the Browser without explicit user input. You can toggle this setting in Antigravity's settings."
+                    || raw === 'Click to learn more about sources'
+                    || raw === 'Work in Google3. Create conversations in new and existing workspaces.'
+                    || raw === 'Cannot parse folder URI.'
+                    || raw === 'Customize Sidebar'
+                    || raw === 'For speed and efficiency in execution tasks';
+            }
             return scope === 'queued-shortcuts'
-                && /^(?:Enter|Alt[+]Enter|\u23ce|\u2325\u23ce) (?:Sends immediately|Queues after the turn|On empty prompt, sends next in queue)$/.test(raw);
+                && /^(?:Enter|Alt[+]Enter|Ctrl[+]Enter|\u23ce|\u2325\u23ce|\u2318\u23ce) (?:Sends immediately|Queues after the turn|On empty prompt, sends next in queue)$/.test(raw);
         }
         function allowsAttribute(element, name) {
             if (!attributes.includes(name) || !element || element.nodeType !== 1) return false;
