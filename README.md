@@ -2,17 +2,17 @@
 
 给 [Antigravity](https://antigravity.google/) 2.0 的界面加中文。
 
-当前适配 **2.32.1**：该版新增 536 条界面文案，覆盖 SSH 主机切换、浏览器下载与证书、协调智能体、远程任务和 GitHub 权限设置；保守合并 42 条等价大小写词条后，词典共 3989 条，保留原有翻译覆盖。补齐“知识工作 / 软件工程”布局、沙箱可用性说明、“默认”标签及排队消息快捷键提示，语音设置的 Change 译为“更换”，Neno 等音色名称保留。新增多来源审计和词典内容指纹。已在 Windows 版 2.32.1 验证运行时注入，macOS 本轮未实机验证。详见 [2.32.1 适配记录](docs/compatibility_2321.md)。
+当前适配 **Antigravity 2.39.0**。本版新增 **716 条**界面词条，词典共 **4,705 条**。新增文案覆盖收件箱、自动化任务、团队智能体、网络密钥与环境变量、AI Credits 和内置浏览器设置，并补充了部分动态提示和排队消息快捷键的翻译。2.39.0 的实机注入记录覆盖 Windows。[2.39.0 适配 PR](https://github.com/nianshou555qiansui/antigravity_chinese_v2/pull/2)
 
 不改安装目录里的任何文件：以调试端口启动 Antigravity，通过 Chrome DevTools 协议把翻译脚本注入页面。想恢复英文，关掉再正常启动就行；官方更新也不会弄坏它。
 
 ![中文界面](docs/screenshot.png)
 
-![Antigravity](https://img.shields.io/badge/Antigravity-2.0-blue) ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-lightgrey) ![Python](https://img.shields.io/badge/Python-3.x-green)
+![Antigravity](https://img.shields.io/badge/Antigravity-2.39.0-blue) ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-lightgrey) ![Python](https://img.shields.io/badge/Python-3.x-green)
 
 ## 用法
 
-前置：Windows 或 macOS、Antigravity 2.0、Python 3.10+ 和 websockets（推荐 Python 3.11+，离线测试要求 3.11+）。
+需要 Windows 或 macOS、Antigravity 2.x、Python 3.10+ 和 websockets（推荐 Python 3.11+，离线测试要求 3.11+）。
 
 ```bash
 pip install websockets
@@ -85,14 +85,14 @@ python hanhua_v2.py --autostart off     # 关闭
 漏翻的地方只需要改 JSON，不用碰代码。
 
 1. 先用 `python caiji.py` 查看来源统计；需要本地候选时显式运行 `python caiji.py --include-ui-text`，仅将已审核的静态 UI 标签写进 `pending.json`，不在控制台打印原文。未知文案请人工核对或按下文离线 bundle 审计，不再全页面抓取
-2. 翻译后按 `{"原文": "译文"}` 的格式加进 `dicts/`：`common.json` 放通用词，`ui_v2.json` 放 2.0 基础文案，`ui_v2_225.json`、`ui_v2_229.json` 和 `ui_v2_232.json` 分别放 2.25.25、2.29.0、2.32.1 的增量；同一个 key 别写进两个文件
+2. 翻译后按 `{"原文": "译文"}` 的格式加进 `dicts/`。`common.json` 放通用词，`ui_v2.json` 放 2.0 基础文案。`ui_v2_225.json`、`ui_v2_229.json`、`ui_v2_232.json` 和 `ui_v2_239.json` 分别放 2.25.25、2.29.0、2.32.1、2.39.0 的增量。同一个 key 别写进两个文件。
 3. `python hanhua_v2.py --no-launch` 重新注入验证
 
 写字典有三条规矩：
 
 1. 只写完整的 UI 字符串。30 字符以上的词条会参与子串替换，写半截短语会把整句搅成中英混杂。
 2. 避免翻译用户内容和产品名。已识别的会话标题、路径、邮箱区域会保护；未知组件边界不保证完全识别。Antigravity、Gemini 这类产品名也不动。
-3. 带变量的句子（比如「当前模型：<模型名>」）走 `engine_template.js` 的 `REGEX_RULES`，写死进字典的话官方一换内容就失效。2.32.1 新增配额倒计时、下载进度、草稿数、MCP 启动失败数、帮助项混合计数和表格行数模板。
+3. 带变量的句子（比如「当前模型：<模型名>」）走 `engine_template.js` 的 `REGEX_RULES`，写死进字典的话官方一换内容就失效。2.39.0 新增自动化任务状态、智能体侧栏操作和应用更新对话提示等模板。
 
 Agent 统一译作智能体。下拉菜单和悬停提示通常在展开或悬停时才进 DOM；采集器只读取下文的审核标签，不采集任意 tooltip。未知文案请从 bundle 静态审计或人工核实。官方大改界面后，保护区与词条也需重新核对。
 
@@ -113,12 +113,12 @@ python caiji.py --port 9334         # 多实例时明确选择调试端口；默
 
 为防误改用户属性，`data-title`、普通元素的标题/无障碍标签及未知 tooltip 不再无条件翻译；输入框仅许可安全上下文中的 `placeholder` / `aria-placeholder`。已核验的“默认”权限标签和排队消息快捷键 tooltip，需同时匹配来源控件、活动提示框关联和固定文案才翻译；权限标签里的项目名保持原文，tooltip 不进入采集候选。动态分组和用户消息外包装保守排除，内部固定 Pinned 标题、消息动作或其他 tooltip 可能因此保留英文。包含项目名的协调智能体欢迎语及部分动态任务卡片也保守排除。这是隐私优先的取舍。已识别区域会保护，但未来未知组件的普通正文仍可能精确命中字典；不保证任意版本都绝不误翻，遇到时请反馈组件位置而非私人原文。
 
-`caiji.py` 仅统计当前页面中的许可位置，文本候选也受静态白名单限制。想审计整个界面（包括未打开的设置页），先从调试端口的 `/json` 取得主页面 URL，再从该 URL 的 origin 下载 `/main.js`（2.32.1 约 12 MB；界面服务端口与调试端口不同，可能使用自签名 HTTPS）。也可从已确认版本的安装包中只读提取界面 bundle。抽取 UI 字符串与 `dicts/` 做双向 diff，可发现新增或改写的原文；核对上下文并排除库文案及用户数据后再翻译。过滤规则与踩坑见 [CLAUDE.md](CLAUDE.md) 的「bundle 审计法」。
+`caiji.py` 仅统计当前页面中的许可位置，文本候选也受静态白名单限制。想审计整个界面（包括未打开的设置页），先从调试端口的 `/json` 取得主页面 URL，再从该 URL 的 origin 下载 `/main.js`。2.39.0 的 Windows bundle 约 14.3 MB。界面服务端口与调试端口不同，可能使用自签名 HTTPS。也可从已确认版本的安装包中只读提取界面 bundle。抽取 UI 字符串与 `dicts/` 做双向 diff，可发现新增或改写的原文。核对上下文并排除库文案及用户数据后再翻译。过滤规则与踩坑见「bundle 审计法」。[CLAUDE.md](CLAUDE.md)
 
 现在也可以对已下载的本地 bundle 使用只读审计器：
 
 ```bash
-python audit_bundle.py --bundle path/to/main.js --version 2.32.1 --platform windows --output audit-report.json
+python audit_bundle.py --bundle path/to/main.js --version 2.39.0 --platform windows --output audit-report.json
 ```
 
 `audit_bundle.py` 不联网、不连接 CDP、不读取运行中的页面，也不修改字典。报告记录 bundle 与各字典 SHA-256，保留字符串位置和属性/直接文本证据，给出精确命中、`new-candidate`、`possible-rewrite`、`not-found-in-bundle`、动态模板、术语及占位符复核项。相似度默认至少 0.85 且只供人工审核；`not-found` 不等于废弃，工具不会自动添加、删除或发布词条。报告支持 JavaScript 中未配对的 UTF-16 代理字符，保存时将其转为 JSON 转义，输出仍是有效 UTF-8。`--expect-sha256` 可在审计前锁定已确认的 bundle；报告是本机产物，不要提交，输出路径也不能覆盖输入文件或词典目录。
@@ -132,6 +132,8 @@ python audit_bundle.py --bundle path/to/main.js --version 2.32.1 --platform wind
 ### 验证范围
 
 离线测试覆盖引擎身份检查、隐私边界、多窗口调度、采集器、多来源 bundle 审计、守护连接、词典内容指纹、重注入稳定性，以及合成 DOM 的初始扫描/变更批次/空闲属性兜底。固定界面和已清理大小写写法的预期译文独立于当前词典保存，误删词条会使对应回归失败。浏览器夹具使用无账号和用户内容的本地页面。
+
+2026-12-11（Antigravity 2.39.0，Windows）。合并提交通过 264 项本地回归，含 6 项 Chromium 夹具。GitHub Actions 四个作业均通过。安装包中的 `main.js` 为 14,302,368 字节，SHA-256 为 `e7d4992fa2388334a410049d29fc81c5bde46bfb22c9da3bbec53568c87b51a0`，与 PR 的实机验证记录一致。[Windows 注入和诊断记录](https://github.com/nianshou555qiansui/antigravity_chinese_v2/pull/2) · [合并后的 CI](https://github.com/nianshou555qiansui/antigravity_chinese_v2/actions/runs/48646109600)
 
 2026-11-16 Windows Antigravity 2.32.1：263 项回归全部通过，无跳过，含 6 项 Chromium 夹具；编译、JavaScript 语法及差异检查通过。保守合并 42 条等价大小写短词，词典为 3989 条，修改前全部 4031 个原文在新引擎中保持原有文本与属性翻译覆盖。只读提取的 bundle 指纹与上轮一致；已有一个主窗口安全重注入成功，`--doctor` 校验词典内容指纹后通过。
 
@@ -152,6 +154,7 @@ python audit_bundle.py --bundle path/to/main.js --version 2.32.1 --platform wind
 
 - Windows / macOS（Linux 未测；自动注入仅 Windows）
 - 支持所选调试实例内的多个主窗口；外部网页、文件预览及独立终端/设置页不翻译
+- 2.39.0 的部分侧栏分组标题、浏览器悬停说明和删除钩子的原生确认框可能保留英文。新团队智能体列表中，与词条同名的自定义名称可能被翻译。
 - 不开自动注入时，每次启动及观察期结束后的新窗口/重载都要手动重跑脚本
 - 需要能开 DevTools 调试端口，部分企业安全策略会拦截
 - 调试端口在 Antigravity 运行期间一直开放，本机任何进程都能借它读到页面内容（包括代码和会话）。脚本注入完会断开，但端口随进程存活，介意就用完关掉、不带端口重启（界面会回到英文）
@@ -171,7 +174,7 @@ shouhu.py            可选守护进程（仅 Windows）：登录自启，自动
 qidong.bat           Windows 一键启动器
 qidong_mac.sh        macOS 一键启动器
 qidong_mac.command   macOS 双击入口（调 qidong_mac.sh）
-dicts/               字典（common.json + ui_v2*.json，共 3989 条）
+dicts/               字典（common.json + ui_v2*.json，共 4,705 条）
 docs/compatibility_2321.md  2.32.1 的 bundle 指纹、词条审阅与验证范围
 docs/translation_sources.json  已审核固定来源与等价词条清理依据
 tests/               离线词典、完整引擎、目标识别及多窗口回归测试
