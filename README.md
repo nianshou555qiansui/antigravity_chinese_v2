@@ -4,7 +4,7 @@
 >
 > 本项目停止后续版本适配和词条维护，仅保留现有脚本、词典与审计工具供历史复核或自用参考。
 >
-> Antigravity 2.42.0 的 `language_server.exe` 已内置 30 份官方语言包，其中 `i18n/zh-CN.json` 有 7,311 条（7,003 条含中文）；界面语言选择器也已存在，只是被 `enable-i18n` 灰度开关默认关闭，Electron 外壳也没有把 `-locale` 传给语言服务。社区已有通过解包 `app.asar` 启用官方语言包的方案（如 `Antigravity-ZH`），但会修改安装目录，不属于官方支持范围。继续维护独立词典会与官方翻译重复并持续滞后，因此停更。详见 [docs/official_i18n_2420.md](docs/official_i18n_2420.md)。
+> Antigravity 2.42.0 的 `language_server.exe` 已内置 30 份官方语言包，其中 `i18n/zh-CN.json` 有 7,311 条（7,003 条含中文）；界面语言选择器也已存在，只是被 `enable-i18n` 灰度开关默认关闭，Electron 外壳也没有把 `-locale` 传给语言服务。本项目坚持不修改安装目录；继续维护独立词典只会与官方翻译重复并持续滞后，因此停更。详见 [docs/official_i18n_2420.md](docs/official_i18n_2420.md)。
 
 给 [Antigravity](https://antigravity.google/) 2.0 的界面加中文（历史运行时注入方案）。
 
