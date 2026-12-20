@@ -356,13 +356,21 @@ class DiscoveryTests(unittest.TestCase):
     def test_free_port_uses_exclusive_loopback_bind_and_rejects_occupied(self):
         self.socket.side_effect = None
         sock = self.socket.return_value.__enter__.return_value
-        discovery.require_free_port(9333)
+        self.assertEqual(discovery.require_free_port(9333), 9333)
         sock.bind.assert_called_once_with(("127.0.0.1", 9333))
         sock.setsockopt.assert_called_once_with(discovery.socket.SOL_SOCKET, -5, 1)
         self.socket.return_value.__exit__.assert_called_once()
         sock.bind.side_effect = OSError("address in use")
         with self.assertRaises(discovery.DiscoveryError):
             discovery.require_free_port(9333)
+
+    def test_free_port_zero_returns_the_system_assigned_loopback_port(self):
+        self.socket.side_effect = None
+        sock = self.socket.return_value.__enter__.return_value
+        sock.getsockname.return_value = ("127.0.0.1", 17654)
+        self.assertEqual(discovery.require_free_port(0), 17654)
+        sock.bind.assert_called_once_with(("127.0.0.1", 0))
+        self.socket.return_value.__exit__.assert_called_once()
 
     def test_restart_refuses_unconfirmed_new_pids_before_termination(self):
         with mock.patch.object(discovery, "antigravity_pids", return_value={9132, 20060}):

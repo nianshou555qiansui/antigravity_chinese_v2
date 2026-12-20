@@ -221,13 +221,17 @@ def find_running_instance(port=None):
 
 
 def require_free_port(port):
+    """Check a loopback TCP port and return it. Use 0 for system allocation."""
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
             if sys.platform == "win32":
                 sock.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
             sock.bind(("127.0.0.1", port))
+            return port or sock.getsockname()[1]
     except OSError as exc:
-        raise DiscoveryError(f"Port {port} is occupied; choose another with --port.") from exc
+        if port == 0:
+            raise DiscoveryError("Could not allocate an available loopback TCP port.") from exc
+        raise DiscoveryError(f"Port {port} is unavailable. Use --port to choose another port.") from exc
 
 
 def stop_confirmed_instance(confirmed_pids):

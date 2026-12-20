@@ -6,7 +6,7 @@ import io
 from pathlib import Path
 import sys
 import unittest
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, call, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -27,7 +27,7 @@ class StartupTests(unittest.TestCase):
         self.find = self.enterContext(patch.object(discovery, "find_running_instance"))
         self.pids = self.enterContext(patch.object(discovery, "antigravity_pids", return_value=set()))
         self.stop = self.enterContext(patch.object(discovery, "stop_confirmed_instance"))
-        self.free = self.enterContext(patch.object(discovery, "require_free_port"))
+        self.free = self.enterContext(patch.object(discovery, "require_free_port", side_effect=lambda port: port))
         self.exe = self.enterContext(patch.object(hh, "find_antigravity_exe", return_value="Antigravity.exe"))
         self.launch = self.enterContext(patch.object(hh, "launch_antigravity", return_value=object()))
         self.confirm = self.enterContext(patch.object(hh, "_confirm_restart", return_value=False))
@@ -81,12 +81,20 @@ class StartupTests(unittest.TestCase):
             hh.prepare_instance(arguments())
         self.launch.assert_not_called()
 
-    def test_occupied_port_and_launch_failure_are_errors(self):
+    def test_default_launch_falls_back_when_default_port_is_unavailable(self):
+        self.free.side_effect = [discovery.DiscoveryError("reserved"), 17654]
+        self.assertEqual(hh.prepare_instance(arguments()), (17654, None))
+        self.assertEqual(self.free.call_args_list, [call(hh.DEFAULT_PORT), call(0)])
+        self.launch.assert_called_once_with("Antigravity.exe", 17654)
+        self.stop.assert_not_called()
+
+    def test_occupied_explicit_port_and_launch_failure_are_errors(self):
         self.free.side_effect = discovery.DiscoveryError("occupied")
         with self.assertRaises(discovery.DiscoveryError):
-            hh.prepare_instance(arguments())
+            hh.prepare_instance(arguments(port=9334))
+        self.free.assert_called_once_with(9334)
         self.launch.assert_not_called()
-        self.free.side_effect = None
+        self.free.side_effect = lambda port: port
         self.launch.return_value = None
         with self.assertRaises(discovery.DiscoveryError):
             hh.prepare_instance(arguments())
@@ -118,11 +126,30 @@ class StartupTests(unittest.TestCase):
         self.find.return_value = discovery.Instance({23}, discovery.Endpoint("127.0.0.1", 7542))
         self.confirm.return_value = True
         self.free.side_effect = discovery.DiscoveryError("occupied")
-        with self.assertRaises(discovery.DiscoveryError):
-            hh.prepare_instance(arguments(force_restart=True, yes=True))
+        for port, expected in ((9333, [call(9333)]), (None, [call(9333), call(0)])):
+            with self.subTest(port=port):
+                self.free.reset_mock()
+                with self.assertRaises(discovery.DiscoveryError):
+                    hh.prepare_instance(arguments(port=port, force_restart=True, yes=True))
+                self.assertEqual(self.free.call_args_list, expected)
         self.stop.assert_not_called()
         self.confirm.assert_not_called()
         self.launch.assert_not_called()
+
+    def test_restart_checks_fallback_port_before_confirmation(self):
+        self.find.return_value = discovery.Instance({23})
+        self.free.side_effect = [discovery.DiscoveryError("reserved"), 17654, 17654]
+
+        def confirm(_):
+            self.assertEqual(self.free.call_args_list, [call(hh.DEFAULT_PORT), call(0)])
+            self.stop.assert_not_called()
+            return True
+
+        self.confirm.side_effect = confirm
+        self.assertEqual(hh.prepare_instance(arguments(force_restart=True)), (17654, None))
+        self.free.assert_called_with(17654)
+        self.stop.assert_called_once_with({23})
+        self.launch.assert_called_once_with("Antigravity.exe", 17654)
 
     def test_confirmed_restart_stops_only_the_snapshot_then_launches(self):
         self.find.return_value = discovery.Instance({23, 24})

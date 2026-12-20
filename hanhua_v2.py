@@ -213,16 +213,28 @@ def _confirm_restart(assume_yes):
         return False
 
 
+def _select_launch_port(port, *, allow_fallback):
+    try:
+        return cdp_discovery.require_free_port(port)
+    except cdp_discovery.DiscoveryError:
+        if not allow_fallback:
+            raise
+    available_port = cdp_discovery.require_free_port(0)
+    print(f"[启动] 调试端口 {port} 不可用，改用本机端口 {available_port}。")
+    return available_port
+
+
 def prepare_instance(args):
     instance = cdp_discovery.find_running_instance(args.port)
-    port = args.port or DEFAULT_PORT
+    allow_port_fallback = args.port is None
+    port = DEFAULT_PORT if allow_port_fallback else args.port
     if args.force_restart and instance.pids:
         exe = find_antigravity_exe(args.install_dir)
         if not exe:
             raise cdp_discovery.DiscoveryError("未找到可执行文件，取消重启；请指定 --install-dir。")
         # 非当前已验证的 CDP 端口先检查，避免关掉应用才发现无法重启。
         if not instance.endpoint or instance.endpoint.port != port:
-            cdp_discovery.require_free_port(port)
+            port = _select_launch_port(port, allow_fallback=allow_port_fallback)
         if not _confirm_restart(args.yes):
             raise cdp_discovery.DiscoveryError("重启已取消，应用未被关闭。")
         cdp_discovery.stop_confirmed_instance(instance.pids)
@@ -239,7 +251,7 @@ def prepare_instance(args):
     exe = find_antigravity_exe(args.install_dir)
     if not exe:
         raise cdp_discovery.DiscoveryError("未找到 Antigravity，请用 --install-dir 指定安装目录或 .app。")
-    cdp_discovery.require_free_port(port)
+    port = _select_launch_port(port, allow_fallback=allow_port_fallback)
     # 确认期间或发现之后若又有应用启动，不能再开重复实例。
     if cdp_discovery.antigravity_pids():
         raise cdp_discovery.DiscoveryError("检测到新的 Antigravity 实例，请重试以安全复用。")
@@ -251,7 +263,8 @@ def prepare_instance(args):
 def main():
     parser = argparse.ArgumentParser(description="Antigravity 2.0 运行时汉化工具（CDP 注入）")
     parser.add_argument("--install-dir", help="Antigravity 安装目录或 Antigravity.exe 路径（默认自动探测）")
-    parser.add_argument("--port", type=int, help=f"指定调试端口；省略则自动发现，首次启动用 {DEFAULT_PORT}")
+    parser.add_argument("--port", type=int,
+                        help=f"指定调试端口。省略时自动发现，启动优先用 {DEFAULT_PORT}，不可用时自动选端口")
     parser.add_argument("--no-launch", action="store_true",
                         help="不启动 Antigravity，只连已有调试端口注入（需已带端口启动）")
     parser.add_argument("--watch", type=int,
