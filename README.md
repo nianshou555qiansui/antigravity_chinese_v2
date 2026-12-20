@@ -1,14 +1,20 @@
 # Antigravity 2.0 汉化
 
-给 [Antigravity](https://antigravity.google/) 2.0 的界面加中文。
+> **停更公告（2026-12-21）**
+>
+> 本项目停止后续版本适配和词条维护，仅保留现有脚本、词典与审计工具供历史复核或自用参考。
+>
+> Antigravity 2.42.0 的 `language_server.exe` 已内置 30 份官方语言包，其中 `i18n/zh-CN.json` 有 7,311 条（7,003 条含中文）；界面语言选择器也已存在，只是被 `enable-i18n` 灰度开关默认关闭，Electron 外壳也没有把 `-locale` 传给语言服务。社区已有通过解包 `app.asar` 启用官方语言包的方案（如 `Antigravity-ZH`），但会修改安装目录，不属于官方支持范围。继续维护独立词典会与官方翻译重复并持续滞后，因此停更。详见 [docs/official_i18n_2420.md](docs/official_i18n_2420.md)。
 
-当前适配 **Antigravity 2.39.0**。本版新增 **716 条**界面词条，词典共 **4,705 条**。新增文案覆盖收件箱、自动化任务、团队智能体、网络密钥与环境变量、AI Credits 和内置浏览器设置，并补充了部分动态提示和排队消息快捷键的翻译。2.39.0 的实机注入记录覆盖 Windows。[2.39.0 适配 PR](https://github.com/nianshou555qiansui/antigravity_chinese_v2/pull/2)
+给 [Antigravity](https://antigravity.google/) 2.0 的界面加中文（历史运行时注入方案）。
+
+最后对照 **Antigravity 2.42.0**：完成一次官方语言包对账，优先采用官方 `zh-CN` 译文，新增 **1,263 条**、修订 **1,226 条**，词典共 **5,968 条**。2.42.0 仅做离线 bundle 审计与官方语言包对账，不再承诺后续版本适配。[官方对账与停更说明](docs/official_i18n_2420.md)
 
 不改安装目录里的任何文件：以调试端口启动 Antigravity，通过 Chrome DevTools 协议把翻译脚本注入页面。想恢复英文，关掉再正常启动就行；官方更新也不会弄坏它。
 
 ![中文界面](docs/screenshot.png)
 
-![Antigravity](https://img.shields.io/badge/Antigravity-2.39.0-blue) ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-lightgrey) ![Python](https://img.shields.io/badge/Python-3.x-green)
+![Antigravity](https://img.shields.io/badge/Antigravity-2.42.0-blue) ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-lightgrey) ![Python](https://img.shields.io/badge/Python-3.x-green)
 
 ## 用法
 
@@ -29,7 +35,7 @@ macOS 从 GitHub 下 ZIP 解压的话，双击 `.command` 可能被系统拦（�
 ```bash
 python hanhua_v2.py                                # 自动发现并复用；未运行时启动并注入
 python hanhua_v2.py --install-dir "D:\Antigravity" # 找不到可执行文件时手动指定（macOS 可指向 .app）
-python hanhua_v2.py --port 9334                    # 只连接此端口；首次启动也使用此端口
+python hanhua_v2.py --port 17654                   # 连接和启动都使用指定端口
 python hanhua_v2.py --no-launch                    # 只注入已带调试端口的实例
 python hanhua_v2.py --watch 60                     # 所有窗口共用的观察秒数，默认 30
 python hanhua_v2.py --force-restart                # 保存工作后，交互确认重启
@@ -37,7 +43,7 @@ python hanhua_v2.py --status                       # 只读查看版本、端口
 python hanhua_v2.py --doctor                       # 详细只读诊断及处理建议，不自动修复
 ```
 
-省略 `--port` 时仅检查 Antigravity 进程拥有的回环监听端口，并校验调试服务的产品身份；首次启动仍默认使用 9333。发现多个有效调试端口时，需用 `--port` 明确选择，不会随意选一个实例。
+省略 `--port` 时仅检查 Antigravity 进程拥有的回环监听端口，并校验调试服务的产品身份。启动时优先用 9333。若该端口被占用或被系统保留，则使用系统分配的可用回环端口。发现多个有效调试端口时，需用 `--port` 明确选择。显式指定的端口必须可用才能启动。
 
 主窗口还须通过原生桥、产品配置和页面挂载结构检查，不靠窗口标题或页面顺序判断。加载未完成时等待，不向文件预览、独立终端/设置窗口或内置浏览器网页注入。结束时输出成功、跳过、未完成及补注数量；跳过状态会说明固定原因。仍有窗口失败时返回非零退出码，不影响已经成功的窗口。`--watch 0` 关闭后续观察，但仍会等待初始窗口就绪（最多约 60 秒，另加在途探测耗时）。
 
@@ -80,12 +86,12 @@ python hanhua_v2.py --autostart off     # 关闭
 
 为什么不用老项目的办法：[cshitian/antigravity_chinese](https://github.com/cshitian/antigravity_chinese) 针对 1.x，往 `workbench.html` 写 `<script>` 并同步 `product.json` 校验值。2.0 把 `resources/app` 打包成了 `app.asar`，界面改由本地服务渲染，那个注入点不存在了，失败还是静默的（上游 Issue #4 提过，一直没人修）。
 
-## 补充翻译
+## 词典与补充翻译（已冻结）
 
-漏翻的地方只需要改 JSON，不用碰代码。
+项目已停更；以下仅说明现有词典来源和历史补充流程，不再接受新版本漏翻词条维护。
 
 1. 先用 `python caiji.py` 查看来源统计；需要本地候选时显式运行 `python caiji.py --include-ui-text`，仅将已审核的静态 UI 标签写进 `pending.json`，不在控制台打印原文。未知文案请人工核对或按下文离线 bundle 审计，不再全页面抓取
-2. 翻译后按 `{"原文": "译文"}` 的格式加进 `dicts/`。`common.json` 放通用词，`ui_v2.json` 放 2.0 基础文案。`ui_v2_225.json`、`ui_v2_229.json`、`ui_v2_232.json` 和 `ui_v2_239.json` 分别放 2.25.25、2.29.0、2.32.1、2.39.0 的增量。同一个 key 别写进两个文件。
+2. 翻译后按 `{"原文": "译文"}` 的格式加进 `dicts/`。`common.json` 放通用词，`ui_v2.json` 放 2.0 基础文案。`ui_v2_225.json`、`ui_v2_229.json`、`ui_v2_232.json` 和 `ui_v2_239.json` 分别放 2.25.25、2.29.0、2.32.1、2.39.0 的增量；`ui_official_2420.json` 放本次从官方 2.42.0 语言包对账补齐的 1,263 条。同一个 key 别写进两个文件。
 3. `python hanhua_v2.py --no-launch` 重新注入验证
 
 写字典有三条规矩：
@@ -94,7 +100,7 @@ python hanhua_v2.py --autostart off     # 关闭
 2. 避免翻译用户内容和产品名。已识别的会话标题、路径、邮箱区域会保护；未知组件边界不保证完全识别。Antigravity、Gemini 这类产品名也不动。
 3. 带变量的句子（比如「当前模型：<模型名>」）走 `engine_template.js` 的 `REGEX_RULES`，写死进字典的话官方一换内容就失效。2.39.0 新增自动化任务状态、智能体侧栏操作和应用更新对话提示等模板。
 
-Agent 统一译作智能体。下拉菜单和悬停提示通常在展开或悬停时才进 DOM；采集器只读取下文的审核标签，不采集任意 tooltip。未知文案请从 bundle 静态审计或人工核实。官方大改界面后，保护区与词条也需重新核对。
+历史词条多将 Agent 译作智能体；本次官方对账以官方译文优先，个别官方文案保留原译。下拉菜单和悬停提示通常在展开或悬停时才进 DOM；采集器只读取下文的审核标签，不采集任意 tooltip。未知文案请从 bundle 静态审计或人工核实。官方大改界面后，保护区与词条也需重新核对。
 
 ### 采集与隐私
 
@@ -113,12 +119,12 @@ python caiji.py --port 9334         # 多实例时明确选择调试端口；默
 
 为防误改用户属性，`data-title`、普通元素的标题/无障碍标签及未知 tooltip 不再无条件翻译；输入框仅许可安全上下文中的 `placeholder` / `aria-placeholder`。已核验的“默认”权限标签和排队消息快捷键 tooltip，需同时匹配来源控件、活动提示框关联和固定文案才翻译；权限标签里的项目名保持原文，tooltip 不进入采集候选。动态分组和用户消息外包装保守排除，内部固定 Pinned 标题、消息动作或其他 tooltip 可能因此保留英文。包含项目名的协调智能体欢迎语及部分动态任务卡片也保守排除。这是隐私优先的取舍。已识别区域会保护，但未来未知组件的普通正文仍可能精确命中字典；不保证任意版本都绝不误翻，遇到时请反馈组件位置而非私人原文。
 
-`caiji.py` 仅统计当前页面中的许可位置，文本候选也受静态白名单限制。想审计整个界面（包括未打开的设置页），先从调试端口的 `/json` 取得主页面 URL，再从该 URL 的 origin 下载 `/main.js`。2.39.0 的 Windows bundle 约 14.3 MB。界面服务端口与调试端口不同，可能使用自签名 HTTPS。也可从已确认版本的安装包中只读提取界面 bundle。抽取 UI 字符串与 `dicts/` 做双向 diff，可发现新增或改写的原文。核对上下文并排除库文案及用户数据后再翻译。过滤规则与踩坑见「bundle 审计法」。[CLAUDE.md](CLAUDE.md)
+`caiji.py` 仅统计当前页面中的许可位置，文本候选也受静态白名单限制。想审计整个界面（包括未打开的设置页），先从调试端口的 `/json` 取得主页面 URL，再从该 URL 的 origin 下载 `/main.js`。2.42.0 的 Windows bundle 为 15,497,402 字节（约 15.5 MB）。界面服务端口与调试端口不同，可能使用自签名 HTTPS。也可从已确认版本的安装包中只读提取界面 bundle。抽取 UI 字符串与 `dicts/` 做双向 diff，可发现新增或改写的原文。核对上下文并排除库文案及用户数据后再翻译。过滤规则与踩坑见「bundle 审计法」。[CLAUDE.md](CLAUDE.md)
 
 现在也可以对已下载的本地 bundle 使用只读审计器：
 
 ```bash
-python audit_bundle.py --bundle path/to/main.js --version 2.39.0 --platform windows --output audit-report.json
+python audit_bundle.py --bundle path/to/main.js --version 2.42.0 --platform windows --output audit-report.json
 ```
 
 `audit_bundle.py` 不联网、不连接 CDP、不读取运行中的页面，也不修改字典。报告记录 bundle 与各字典 SHA-256，保留字符串位置和属性/直接文本证据，给出精确命中、`new-candidate`、`possible-rewrite`、`not-found-in-bundle`、动态模板、术语及占位符复核项。相似度默认至少 0.85 且只供人工审核；`not-found` 不等于废弃，工具不会自动添加、删除或发布词条。报告支持 JavaScript 中未配对的 UTF-16 代理字符，保存时将其转为 JSON 转义，输出仍是有效 UTF-8。`--expect-sha256` 可在审计前锁定已确认的 bundle；报告是本机产物，不要提交，输出路径也不能覆盖输入文件或词典目录。
@@ -132,6 +138,8 @@ python audit_bundle.py --bundle path/to/main.js --version 2.39.0 --platform wind
 ### 验证范围
 
 离线测试覆盖引擎身份检查、隐私边界、多窗口调度、采集器、多来源 bundle 审计、守护连接、词典内容指纹、重注入稳定性，以及合成 DOM 的初始扫描/变更批次/空闲属性兜底。固定界面和已清理大小写写法的预期译文独立于当前词典保存，误删词条会使对应回归失败。浏览器夹具使用无账号和用户内容的本地页面。
+
+2026-12-21（Antigravity 2.42.0，Windows，离线）。完成官方 `zh-CN` 语言包对账合并后，268 项本地回归全部通过（含 6 项 Chromium 夹具）；Python 编译与 JavaScript 语法检查通过。只读提取的 `main.js` 为 15,497,402 字节，SHA-256 为 `99440909c1456a2bfd01f9c5afd20f7df7e9cef1efe98c496e40aa7a5e3990d2`；官方 `i18n/zh-CN.json` 7,311 条中 7,003 条含中文。2.42.0 仅做离线 bundle 审计与官方语言包对账，未做全界面实机验收。
 
 2026-12-11（Antigravity 2.39.0，Windows）。合并提交通过 264 项本地回归，含 6 项 Chromium 夹具。GitHub Actions 四个作业均通过。安装包中的 `main.js` 为 14,302,368 字节，SHA-256 为 `e7d4992fa2388334a410049d29fc81c5bde46bfb22c9da3bbec53568c87b51a0`，与 PR 的实机验证记录一致。[Windows 注入和诊断记录](https://github.com/nianshou555qiansui/antigravity_chinese_v2/pull/2) · [合并后的 CI](https://github.com/nianshou555qiansui/antigravity_chinese_v2/actions/runs/48646109600)
 
@@ -154,7 +162,7 @@ python audit_bundle.py --bundle path/to/main.js --version 2.39.0 --platform wind
 
 - Windows / macOS（Linux 未测；自动注入仅 Windows）
 - 支持所选调试实例内的多个主窗口；外部网页、文件预览及独立终端/设置页不翻译
-- 2.39.0 的部分侧栏分组标题、浏览器悬停说明和删除钩子的原生确认框可能保留英文。新团队智能体列表中，与词条同名的自定义名称可能被翻译。
+- 项目已停更，不再适配 2.42.0 之后的版本；2.42.0 官方语言包本身仍有少量重复 ID 未翻译和服务端动态英文，运行时词典也无法保证所有未知用户内容边界。
 - 不开自动注入时，每次启动及观察期结束后的新窗口/重载都要手动重跑脚本
 - 需要能开 DevTools 调试端口，部分企业安全策略会拦截
 - 调试端口在 Antigravity 运行期间一直开放，本机任何进程都能借它读到页面内容（包括代码和会话）。脚本注入完会断开，但端口随进程存活，介意就用完关掉、不带端口重启（界面会回到英文）
@@ -174,7 +182,8 @@ shouhu.py            可选守护进程（仅 Windows）：登录自启，自动
 qidong.bat           Windows 一键启动器
 qidong_mac.sh        macOS 一键启动器
 qidong_mac.command   macOS 双击入口（调 qidong_mac.sh）
-dicts/               字典（common.json + ui_v2*.json，共 4,705 条）
+dicts/               字典（common.json + ui_v2*.json + ui_official_2420.json，共 5,968 条）
+docs/official_i18n_2420.md  官方 2.42.0 语言包对账、证据与停更说明
 docs/compatibility_2321.md  2.32.1 的 bundle 指纹、词条审阅与验证范围
 docs/translation_sources.json  已审核固定来源与等价词条清理依据
 tests/               离线词典、完整引擎、目标识别及多窗口回归测试
@@ -197,4 +206,4 @@ engine_template.js   独立 JavaScript 引擎模板；Python 源码与打包环�
 
 ## 讨论
 
-在 [LINUX DO](https://linux.do) 社区发布与讨论，欢迎来帖子里反馈漏翻词条。
+在 [LINUX DO](https://linux.do) 社区发布与讨论；项目已停更，帖子保留作历史讨论，不再跟进新版本漏翻词条。

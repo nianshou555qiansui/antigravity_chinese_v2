@@ -2,6 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+> **停更公告（2026-12-21）**：本项目已停止后续版本适配与词条维护。Antigravity 2.42.0 已内置 30 份官方语言包（含 7,311 条 `zh-CN` 文案），只是默认被 `enable-i18n` 开关关闭；最后词典对账与停更原因见 `README.md` 和 `docs/official_i18n_2420.md`。以下内容为历史实现与开发记录。
+
 ## 项目概述
 
 给 Antigravity 2.0 做界面汉化。核心思路是**运行时注入**：以 `--remote-debugging-port` 启动
@@ -10,9 +12,7 @@ Antigravity，连 Chrome DevTools 协议（CDP）把一段 MutationObserver 翻�
 官方更新也不会破坏安装。
 
 依赖：Python 3.10+ + `websockets`（本机实测 Python 3.14.6 / websockets 16.0）。无构建；离线测试使用 Python 3.11+ 标准库 `unittest` + Node.js。
-当前适配 Antigravity **2.32.1**（2026-11）。官方版本号从调试端口 `/json/version` 的 User-Agent 读：
-`Antigravity/2.32.1`，同时核对安装包 `package.json` 与窗口配置版本。本轮 Windows 实机注入通过；
-验证环境为 Python 3.14.7 / websockets 16.0 / Node.js 24.21.0；macOS 未实机验证。
+历史记录中最后一次实机适配为 Antigravity **2.32.1**（2026-11），README 随后记录到 2.39.0；项目已于 2026-12-21 停更，最后词典对账至 2.42.0 官方语言包。官方版本号从调试端口 `/json/version` 的 User-Agent 读，同时核对安装包 `package.json` 与窗口配置版本。历史验证环境为 Python 3.14.7 / websockets 16.0 / Node.js 24.21.0；macOS 未实机验证。
 
 ### 为什么不能沿用 1.x 的做法
 

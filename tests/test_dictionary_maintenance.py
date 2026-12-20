@@ -30,7 +30,7 @@ CRITICAL_UI_CASES = [
     ("Keyboard shortcuts", "键盘快捷键"),
     ("Voice Mode", "语音模式"),
     ("Voice", "语音"),
-    ("Change", "更换"),
+    ("Change", "更改"),
     ("Conversation History", "对话历史"),
     ("Scheduled Tasks", "定时任务"),
     ("Open File", "打开文件"),
@@ -127,6 +127,18 @@ assert.equal(h.intervals.size, 1);
         self.assertEqual(len(layouts["keys"]), 4)
         for key in layouts["keys"]:
             self.assertEqual(self.dictionary[key], expected[key])
+
+    def test_official_2420_translations_and_reviewed_exception(self):
+        for key, expected in {
+            "Environments": "运行环境",
+            "Failed to delete plugin.": "未能删除插件。",
+            "Legacy Dark": "旧版深色",
+            "Account": "账号",
+            "Application": "应用",
+            "Resume 1 comment draft": "继续编辑 1 份评论草稿",
+        }.items():
+            self.assertEqual(self.dictionary[key], expected)
+        self.assertEqual(self.dictionary["Conversation History"], "对话历史")
 
     def test_common_dictionary_ownership_and_legacy_menu_coverage_are_retained(self):
         common = json.loads((ROOT / "dicts" / "common.json").read_text(encoding="utf-8"))

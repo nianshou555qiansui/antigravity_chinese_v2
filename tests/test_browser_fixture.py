@@ -208,7 +208,7 @@ class BrowserFixtureTests(unittest.TestCase):
             });
         }""")
         page.evaluate(hanhua_v2.build_engine_js(hanhua_v2.load_dictionary()))
-        self._wait(page, "document.querySelector('#default-tip').textContent === '你的此计算机设置'")
+        self._wait(page, "document.querySelector('#default-tip').textContent === '您的“本机”设置'")
         self.assertEqual(page.locator('#shortcut-one').text_content(), 'Enter Queues after the turn')
         page.evaluate("document.querySelector('#keyboard-anchor').setAttribute('aria-describedby', 'keyboard-tip')")
         self._wait(page, "document.querySelector('#shortcut-one').textContent === 'Enter 排队等待当前轮次结束后发送'")
@@ -237,7 +237,7 @@ class BrowserFixtureTests(unittest.TestCase):
         cases = [
             ("Resets in 1d 3h", "将在 1 天 3 小时 后重置"),
             ("Downloads, 42% complete", "下载，已完成 42%"),
-            ("Resume 2 comment drafts", "继续编辑 2 条评论草稿"),
+            ("Resume 2 comment drafts", "继续编辑 2 份评论草稿"),
             ("3 MCP servers failed to start", "3 个 MCP 服务器启动失败"),
             ("2 Help · 1 Side Question", "2 个帮助项 · 1 个侧边问题"),
             ("View 2 help items and 1 side question", "查看 2 个帮助项和 1 个侧边问题"),

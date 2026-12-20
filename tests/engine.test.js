@@ -295,8 +295,8 @@ function run({ engine, dictionary, normSamples }) {
     for (const count of [1, 2, 37]) {
         const plural = count === 1 ? "" : "s";
         dynamicCases.push(
-            [`Resume ${count} comment draft${plural}`, `继续编辑 ${count} 条评论草稿`],
-            [`${count} Draft${plural}`, `${count} 条草稿`],
+            [`Resume ${count} comment draft${plural}`, `继续编辑 ${count} 份评论草稿`],
+            [`${count} Draft${plural}`, `${count} 份草稿`],
             [`${count} MCP server${plural} failed to start`, `${count} 个 MCP 服务器启动失败`],
             [`${count} Help`, `${count} 个帮助项`],
             [`View ${count} help${count === 1 ? "" : " items"}`, `查看 ${count} 个帮助项`],

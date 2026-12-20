@@ -99,7 +99,7 @@ for (const {option, label, detail, expected, expectedDescription} of layouts) {
     assert.equal(detail.text.value, expectedDescription);
     assert.equal(option.element.getAttribute('aria-label'), expected);
 }
-assert.equal(change.text.value, '更换');
+            assert.equal(change.text.value, '更改');
 assert.equal(name.text.value, 'Neno');
 name.text.value = 'File';
 h.observers[0].callback([{type: 'characterData', target: name.text}]);
@@ -168,7 +168,7 @@ const anchor = defaultAnchor(h);
 anchor.setAttribute('aria-describedby', 'fixture-tooltip');
 const tip = tooltip(h, h.document.body, 'Your This Computer setting');
 h.inject(payload.engine);
-assert.equal(tip.text.value, '你的此计算机设置');
+assert.equal(tip.text.value, '您的“本机”设置');
 tip.text.nodeValue = 'Your Remote setting';
 assert.equal(tip.text.value, '你的远程设置');
 const misses = JSON.stringify(h.window.__ag_hanhua_engine__.misses);
@@ -251,7 +251,7 @@ assert.equal(reads.count, 0, 'a reused filename portal cannot inherit permission
 other.removeAttribute('aria-describedby');
 anchor.setAttribute('aria-describedby', 'fixture-tooltip');
 tip.text.nodeValue = 'Your This Computer setting';
-assert.equal(tip.text.value, '你的此计算机设置');
+assert.equal(tip.text.value, '您的“本机”设置');
 anchor.parentElement.setAttribute('data-testid', 'unknown-default-tag');
 reads.count = 0;
 tip.text.nodeValue = 'File';
@@ -341,9 +341,9 @@ assert.equal(projectsLabel.text.value, '项目');
 assert.equal(standaloneLabel.text.value, '对话');
 assert.equal(customLabel.text.value, 'Projects');
 assert.equal(ksLine.text.value, 'Ctrl+Enter 输入为空时，发送队列中的下一条');
-assert.equal(effBody.text.value, '控制模型在回复前用于思考的时间和配额。更高的思考深度可提高难题准确率，但会减慢响应速度并消耗更多配额。');
+assert.equal(effBody.text.value, '控制模型在回答前用于推理的时间和配额。力度越高，解决难题的准确率越高，但响应速度会变慢，消耗的配额也会增加。');
 assert.equal(mdlBody.text.value, '适用于追求速度与效率的执行任务');
-assert.equal(tipSb.text.value, '自定义侧边栏');
+assert.equal(tipSb.text.value, '自定义边栏');
 assert.equal(tipUnk.text.value, 'File');
 const p = h.inject(payload.policy);
 assert.equal(p.collectionSource(tipEff.firstChild), null);

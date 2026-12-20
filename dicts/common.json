@@ -5,7 +5,7 @@
   "New Conversation": "新建对话",
   "Conversation History": "对话历史",
   "Scheduled Tasks": "定时任务",
-  "Pinned Conversations": "置顶对话",
+  "Pinned Conversations": "已固定的对话",
   "Projects": "项目",
   "CLI Project": "CLI 项目",
   "Conversations": "对话",
@@ -19,7 +19,7 @@
   "Back": "返回",
   "Confirm": "确认",
   "Copy": "复制",
-  "Loading...": "加载中...",
+  "Loading...": "正在加载…",
   "No items found": "未找到项",
   "No results found": "未找到结果"
 }
